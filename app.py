@@ -29,14 +29,17 @@ def db(sql, args=()):
         ready = True
     return run(sql, args)
 
-def is_owner():
-    secret, given = env("ADMIN_PASSWORD", ""), request.headers.get("X-Password", "")
-    if not secret or db("SELECT COUNT(*) FROM fails WHERE t > ?", (time.time() - 900,))[0][0] >= 5:
-        return False
+def owner_error():
+    secret = env("ADMIN_PASSWORD", "")
+    if not secret:
+        return "not_configured", 503
+    if db("SELECT COUNT(*) FROM fails WHERE t > ?", (time.time() - 900,))[0][0] >= 5:
+        return "locked", 423
+    given = request.headers.get("X-Password", "")
     if hmac.compare_digest(given.encode(), secret.encode()):
-        return True
+        return None
     db("INSERT INTO fails VALUES(?)", (time.time(),))
-    return False
+    return "wrong_password", 401
 
 def send_email(text):
     msg = EmailMessage()
@@ -81,8 +84,9 @@ def inquiry():
 
 @app.get("/api/messages")
 def messages():
-    if not is_owner():
-        return jsonify(ok=False), 401
+    error = owner_error()
+    if error:
+        return jsonify(ok=False, error=error[0]), error[1]
     rows = db("SELECT created,name,contact,message FROM inquiries ORDER BY created DESC LIMIT 100")
     return jsonify([[time.strftime("%Y-%m-%d %H:%M", time.gmtime(r[0])), *r[1:]] for r in rows])
 
@@ -93,8 +97,9 @@ def get_content():
 
 @app.post("/api/content")
 def save_content():
-    if not is_owner():
-        return jsonify(ok=False), 401
+    error = owner_error()
+    if error:
+        return jsonify(ok=False, error=error[0]), error[1]
     d = request.get_json(silent=True)
     if not isinstance(d, dict):
         return jsonify(ok=False), 400

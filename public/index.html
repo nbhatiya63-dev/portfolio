@@ -171,13 +171,13 @@ fetch('/api/inquiry',{method:'POST',headers:{'Content-Type':'application/json'},
 function $(i){return document.getElementById(i)}
 var els=[].slice.call(document.querySelectorAll('main h1,main h2,main h3,main p:not([role]),main .chips li')).filter(function(e){return !e.closest('#inquiry')&&!e.querySelector('a')}).sort(function(a,b){return a.classList.contains('x')-b.classList.contains('x')}),pw='';
 fetch('/api/content').then(function(r){return r.json()}).then(function(d){els.forEach(function(e,i){if(typeof d[i]==='string')e.innerText=d[i]})});
-function get(u){return fetch(u,{headers:{'X-Password':pw}}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function get(u){return fetch(u,{headers:{'X-Password':pw}}).then(function(r){return r.json().catch(function(){return {}}).then(function(d){if(!r.ok){var e=new Error(d.error||'server_error');e.status=r.status;throw e}return d})})}
 function show(rows){$('msgs').textContent=rows.length?'':'No messages yet.';rows.forEach(function(r){var p=document.createElement('p');p.style.cssText='white-space:pre-wrap;margin-top:14px';p.textContent=r[0]+' UTC\n'+r[1]+' ('+r[2]+')\n'+r[3];$('msgs').appendChild(p)})}
 $('edit').onclick=function(){
 if(pw){location.reload();return}
 var v=prompt('Password');if(!v)return;pw=v;
 get('/api/messages').then(function(){els.forEach(function(e){e.contentEditable='true';e.style.outline='1px dashed var(--hi)'});$('save').hidden=$('inbox').hidden=false;$('edit').textContent='Exit';})
-.catch(function(){pw='';alert('Wrong password, or locked for 15 minutes.')});
+.catch(function(e){pw='';if(e.message==='wrong_password')alert('Wrong password.');else if(e.message==='locked')alert('Too many wrong attempts. Try again in 15 minutes.');else alert('Server error. Please try again later.');});
 };
 $('save').onclick=function(){var d={};els.forEach(function(e,i){d[i]=e.innerText});
 fetch('/api/content',{method:'POST',headers:{'Content-Type':'application/json','X-Password':pw},body:JSON.stringify(d)}).then(function(r){alert(r.ok?'Saved':'Not saved')}).catch(function(){alert('Not saved')})};
