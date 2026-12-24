@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nitish Bhatiya Portfolio</title>
+<meta name="claude:search" content="Personal portfolio of Nitish Bhatiya, a BCA student and developer. Visitors can read about him, his skills, projects, education and contact details on a single dark scrolling page.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e1330;--card:#171e45;--ink:#eef0ff;--dim:#a9b0d8;--hi:#ffc857;--line:#2d376e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{background:var(--bg);color:var(--ink);font:17px/1.65 Figtree,system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:center;padding:14px;z-index:9}
+a{color:var(--ink);text-decoration:none}nav a:hover{color:var(--hi)}
+a:focus-visible{outline:3px solid var(--hi);outline-offset:3px}
+main{max-width:900px;margin:auto;padding:0 22px}
+section{padding:64px 0;border-bottom:1px solid var(--line)}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.1}
+h1{font-size:clamp(2.8rem,11vw,6rem);font-weight:800}
+h2{font-size:2rem;margin-bottom:20px}h3{font-size:1.3rem;margin-bottom:8px}
+.role{font-size:1.35rem;color:var(--hi);margin:14px 0}
+p{max-width:62ch;color:var(--dim)}
+.btn{display:inline-block;margin:24px 12px 0 0;padding:11px 24px;border-radius:40px;border:2px solid var(--hi)}
+.btn.fill{background:var(--hi);color:var(--bg);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0}
+.chips li{border:1px solid var(--line);background:var(--card);padding:8px 18px;border-radius:40px}
+.proj{background:var(--card);border-left:5px solid var(--hi);border-radius:6px;padding:24px;margin-bottom:18px}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.role::after{content:"|";margin-left:3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}}
+h1{animation:rise .9s ease both}
+.js section:not(#home){opacity:0;transform:translateY(40px);transition:opacity .7s,transform .7s}
+.js section.show:not(#home){opacity:1;transform:none}
+.chips li,.proj,.btn{transition:transform .25s,border-color .25s,box-shadow .25s}
+.chips li:hover,.proj:hover,.btn:hover{transform:translateY(-5px);border-color:var(--hi);box-shadow:0 8px 22px #ffc85733}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+label{display:block;margin:14px 0 4px}
+input,textarea{width:100%;max-width:520px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}
+button{font:inherit;cursor:pointer}
+#chatbtn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));margin:0;z-index:20}
+#chat{position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom,0px));width:min(340px,calc(100% - 32px));background:var(--card);border:1px solid var(--hi);border-radius:14px;padding:12px;z-index:20}
+#chat[hidden]{display:none}
+#log{max-height:40vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+#log div{background:var(--bg);padding:8px 12px;border-radius:10px}#log div.me{align-self:flex-end;background:var(--hi);color:var(--bg)}
+#row{display:flex;gap:6px;margin-top:10px}#ask{border:0;border-radius:8px;background:var(--hi);color:var(--bg);padding:0 14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<nav><a href="#home">Home</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#education">Education</a><a href="#contact">Contact</a><a href="#inquiry">Inquiry</a><a href="#home" class="getcv" style="color:var(--hi);font-weight:600">Download resume</a></nav>
+<main>
+<section id="home">
+<h1>Nitish<br>Bhatiya</h1>
+<div class="role">Full Stack Developer Intern and Python learner</div>
+<p>BCA student from Udaipur, building practical web applications.</p>
+<a class="btn fill" href="#projects">See my projects</a><a class="btn" href="#contact">Contact me</a><a class="btn" id="cv" download="Nitish_Bhatiya_Resume.pdf" href="/resume">Download resume</a><p id="cvstat" role="status"></p>
+</section>
+<section id="about">
+<h2>About me</h2>
+<p>I am a third-year BCA student at Bhupal Nobles’ University, Udaipur. Since October 2026 I have been working as a Full Stack Developer Intern at Slovenia Tech Solutions Pvt. Ltd. I am looking for Python Developer and Software Developer Intern roles.</p>
+<p style="margin-top:16px">My BCA studies give me a base in computer applications, and my internship lets me apply it to real projects. I also completed the RS-CFA course in financial accounting with Tally, so I understand the basics of how business records work.</p>
+<p style="margin-top:16px">I want to keep improving my Python and full stack skills, and to join a team where I can learn from experienced developers and build software that people find useful.</p>
+</section>
+<section id="skills">
+<h2>Skills</h2>
+<ul class="chips"><li>Python</li><li>Full stack development</li><li hidden>Tally ERP 9 / Prime</li><li hidden>Financial accounting</li><li class="x">C</li><li class="x">Java</li><li class="x">NLP</li><li class="x">Operating Systems</li><li class="x" hidden>Digital Image Processing</li><li class="x">Neural Networks</li><li class="x">SQL</li><li class="x">MongoDB</li><li class="x">Cloudinary</li><li class="x">React</li><li class="x">Node.js</li><li class="x">Next.js</li><li class="x">FastAPI</li><li class="x">REST API</li><li>Hindi</li><li>English</li></ul>
+</section>
+<section id="projects">
+<h2>Projects</h2>
+<div class="proj"><h3>SloveCare – Jan Seva Platform</h3><p>SloveCare is the main project of my Full Stack Developer internship at Slovenia Tech Solutions Pvt. Ltd. It is a Jan Seva platform, and working on it gives me hands-on experience of building a web application as part of a company team.</p><ul class="chips" style="margin-top:14px"><li>Main internship project</li><li>Full stack</li><li>Web platform</li></ul></div>
+<div class="proj"><h3>NB Drive Management System</h3><p>NB Drive is a management system that I built during my internship. It gave me practice in taking an application from an idea to working software, and in thinking about how users organise and manage their data.</p><ul class="chips" style="margin-top:14px"><li>Built during internship</li><li>Management system</li></ul></div>
+</section>
+<section id="education">
+<h2>Education</h2>
+<h3>Bachelor of Computer Applications</h3><p>Bhupal Nobles’ University, Udaipur. 3rd year, 5th semester.</p>
+<h3 style="margin-top:24px">RS-CFA (Financial Accounting)</h3><p>RKCL and Tally, October 2024, Grade A.</p>
+</section>
+<section id="contact">
+<h2>Contact</h2>
+<p>Udaipur, Rajasthan<br>Phone: <a href="tel:+917877505015">+91 7877505015</a><br>Email: <a href="mailto:nbhatiya63@gmail.com">nbhatiya63@gmail.com</a></p>
+<a href="#home" class="btn fill getcv">Download resume</a>
+</section>
+<section id="inquiry">
+<h2>Contact me: send an inquiry</h2>
+<label for="iname">Your name</label><input id="iname" autocomplete="name">
+<label for="imail">Your email or phone</label><input id="imail">
+<label for="imsg">Message</label><textarea id="imsg" rows="4"></textarea>
+<button class="btn fill" id="isend" type="button">Prepare message</button>
+<p id="istat" role="status"></p>
+
+</section>
+</main>
+<button id="chatbtn" class="btn fill" type="button" aria-expanded="false">Chat</button>
+<div id="chat" hidden>
+<div id="log" aria-live="polite"><div>Hi! Ask me about Nitish’s skills, projects, education or how to contact him.</div></div>
+<div id="row"><input id="q" aria-label="Your question" placeholder="Type a question"><button id="ask" type="button">Send</button></div>
+</div>
+<canvas id="bg" aria-hidden="true"></canvas>
+<script>
+(function(){
+var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(still)return;
+if('IntersectionObserver' in window){
+document.documentElement.classList.add('js');
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add('show')})},{threshold:.1});
+document.querySelectorAll('section').forEach(function(s){io.observe(s)});
+}
+var el=document.querySelector('.role'),words=['Full Stack Developer Intern','Python learner','BCA student','C','Java','NLP','Operating Systems','Neural Networks','SQL','MongoDB','Cloudinary','React','Node.js','Next.js','FastAPI','REST API'],w=0,n=0,d=1;
+(function type(){n+=d;el.textContent=words[w].slice(0,n);var t=d>0?80:40;
+if(n===words[w].length){d=-1;t=1600}else if(n===0){d=1;w=(w+1)%words.length}
+setTimeout(type,t)})();
+var c=document.getElementById('bg'),x=c.getContext('2d'),p=[];
+function size(){c.width=c.clientWidth;c.height=c.clientHeight}
+size();addEventListener('resize',size);
+for(var i=0;i<60;i++)p.push({x:Math.random()*c.width,y:Math.random()*c.height,a:Math.random()-.5,b:Math.random()-.5});
+(function draw(){x.clearRect(0,0,c.width,c.height);
+p.forEach(function(o,i){o.x=(o.x+o.a*.6+c.width)%c.width;o.y=(o.y+o.b*.6+c.height)%c.height;
+x.fillStyle='#ffc85799';x.beginPath();x.arc(o.x,o.y,2,0,7);x.fill();
+for(var j=i+1;j<p.length;j++){var q=p[j],h=Math.hypot(o.x-q.x,o.y-q.y);
+if(h<120){x.strokeStyle='rgba(169,176,216,'+(1-h/120)*.25+')';x.beginPath();x.moveTo(o.x,o.y);x.lineTo(q.x,q.y);x.stroke()}}});
+requestAnimationFrame(draw)})();
+})();
+</script>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+var faq=[[/resume|cv|download/i,'Use the Download resume button at the top of the page.'],
+[/contact|phone|number|mobile|e-?mail|hire|whatsapp/i,'Phone and WhatsApp: +91 7877505015. Email: nbhatiya63@gmail.com. You can also use the Inquiry section.'],
+[/who is|who are|about (nitish|him|you)|yourself|^info/i,'Nitish Bhatiya is a third-year BCA student from Udaipur and a Full Stack Developer Intern, looking for Python and software developer roles.'],
+[/skill|python|tech|tally/i,'Nitish’s skills include Python, C, Java, NLP, Operating Systems, Neural Networks, SQL, MongoDB, Cloudinary, React, Node.js, Next.js, FastAPI, REST API and full stack development.'],
+[/project|slove|drive/i,'His projects are SloveCare, a Jan Seva platform, and the NB Drive Management System.'],
+[/educat|study|college|bca|course/i,'He is a third-year BCA student at Bhupal Nobles’ University, Udaipur, and has completed RS-CFA with Grade A.'],
+[/intern|work|experience|company/i,'He has been a Full Stack Developer Intern at Slovenia Tech Solutions Pvt. Ltd. since October 2026.'],
+[/contact|hire|email|phone|inquir/i,'Use the Inquiry section to prepare a message for Nitish.'],
+[/where|location|city|language/i,'He is based in Udaipur, Rajasthan, and speaks Hindi and English.'],
+[/\b(hi|hello|hey|namaste)\b/i,'Hello! What would you like to know about Nitish?']];
+function add(t,c){var d=document.createElement('div');d.textContent=t;d.className=c||'';$('log').appendChild(d);$('log').scrollTop=1e6}
+function ask(){var v=$('q').value.trim();if(!v)return;add(v,'me');$('q').value='';var f=faq.find(function(r){return r[0].test(v)});add(f?f[1]:'I can answer questions about skills, projects, education, internship and contact.')}
+$('ask').onclick=ask;$('q').onkeydown=function(e){if(e.key==='Enter')ask()};
+$('chatbtn').onclick=function(){var c=$('chat');c.hidden=!c.hidden;this.setAttribute('aria-expanded',!c.hidden)};
+})();
+</script>
+
+<script>
+document.querySelectorAll('.getcv').forEach(function(b){b.onclick=function(e){e.preventDefault();var c=document.getElementById('cv');c.click();c.scrollIntoView({block:'center'})}});
+</script>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+$('isend').onclick=function(){
+var d={name:$('iname').value.trim(),contact:$('imail').value.trim(),message:$('imsg').value.trim()},b=this;
+if(!d.name||!d.contact||!d.message){$('istat').textContent='Please fill in your name, contact and message.';return}
+b.disabled=true;$('istat').textContent='Sending...';
+fetch('/api/inquiry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+.then(function(r){if(!r.ok)throw 0;$('istat').textContent='Thank you. Your message has been received.';$('imsg').value=''})
+.catch(function(){$('istat').textContent='Your message could not be sent. Please try again later.'}).then(function(){b.disabled=false});
+};
+})();
+</script>
+<div id="panel" hidden style="position:fixed;inset:64px 12px 12px;overflow:auto;background:var(--card);border:1px solid var(--hi);border-radius:14px;padding:16px;z-index:30">
+<button type="button" id="pclose">Close</button><h3>Messages</h3><div id="msgs"></div></div>
+<div style="position:fixed;left:16px;bottom:16px;z-index:25;display:flex;gap:8px;flex-wrap:wrap">
+<button type="button" class="btn" id="edit" style="margin:0;background:var(--card);color:var(--ink)">Edit</button>
+<button type="button" class="btn fill" id="save" style="margin:0" hidden>Save</button>
+<button type="button" class="btn fill" id="inbox" style="margin:0" hidden>Messages</button></div>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+var els=[].slice.call(document.querySelectorAll('main h1,main h2,main h3,main p:not([role]),main .chips li')).filter(function(e){return !e.closest('#inquiry')&&!e.querySelector('a')}).sort(function(a,b){return a.classList.contains('x')-b.classList.contains('x')}),pw='';
+fetch('/api/content').then(function(r){return r.json()}).then(function(d){els.forEach(function(e,i){if(typeof d[i]==='string')e.innerText=d[i]})});
+function get(u){return fetch(u,{headers:{'X-Password':pw}}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function show(rows){$('msgs').textContent=rows.length?'':'No messages yet.';rows.forEach(function(r){var p=document.createElement('p');p.style.cssText='white-space:pre-wrap;margin-top:14px';p.textContent=r[0]+' UTC\n'+r[1]+' ('+r[2]+')\n'+r[3];$('msgs').appendChild(p)})}
+$('edit').onclick=function(){
+if(pw){location.reload();return}
+var v=prompt('Password');if(!v)return;pw=v;
+get('/api/messages').then(function(){els.forEach(function(e){e.contentEditable='true';e.style.outline='1px dashed var(--hi)'});$('save').hidden=$('inbox').hidden=false;$('edit').textContent='Exit';})
+.catch(function(){pw='';alert('Wrong password, or locked for 15 minutes.')});
+};
+$('save').onclick=function(){var d={};els.forEach(function(e,i){d[i]=e.innerText});
+fetch('/api/content',{method:'POST',headers:{'Content-Type':'application/json','X-Password':pw},body:JSON.stringify(d)}).then(function(r){alert(r.ok?'Saved':'Not saved')}).catch(function(){alert('Not saved')})};
+$('inbox').onclick=function(){get('/api/messages').then(function(r){show(r);$('panel').hidden=false}).catch(function(){alert('Could not load messages')})};
+$('pclose').onclick=function(){$('panel').hidden=true};
+})();
+</script>
+</body>
+</html>
