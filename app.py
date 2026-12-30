@@ -1,4 +1,4 @@
-import hmac, json, os, re, smtplib, sqlite3, time, urllib.parse, urllib.request, uuid
+import hmac, json, os, re, smtplib, sqlite3, ssl, time, urllib.parse, urllib.request, uuid
 from email.message import EmailMessage
 from flask import Flask, jsonify, redirect, request
 
@@ -52,15 +52,24 @@ def owner_error():
     db("INSERT INTO fails VALUES(?)", (time.time(),))
     return "wrong_password", 401
 
-def send_email(text):
+def send_email(recipient, subject, text):
+    user = "".join(env("GMAIL_USER", "").split())
+    password = "".join(env("GMAIL_APP_PASSWORD", "").split())
     msg = EmailMessage()
-    msg["Subject"] = "Portfolio inquiry"
-    msg["From"] = msg["To"] = env("GMAIL_USER")
+    msg["Subject"] = subject
+    msg["From"] = user
+    msg["To"] = recipient
     msg.set_content(text)
-    with smtplib.SMTP("smtp.gmail.com", 587, timeout=8) as s:
-        s.starttls()
-        s.login(env("GMAIL_USER"), env("GMAIL_APP_PASSWORD"))
-        s.send_message(msg)
+    step = "connect"
+    try:
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=15, context=ssl.create_default_context()) as s:
+            step = "login"
+            s.login(user, password)
+            step = "send"
+            s.send_message(msg)
+    except Exception as e:
+        app.logger.error("email failed: step=%s exception=%s smtp_code=%s", step, type(e).__name__, getattr(e, "smtp_code", None))
+        raise
 
 def send_whatsapp(text):
     q = urllib.parse.urlencode({"phone": env("WHATSAPP_PHONE"), "text": text, "apikey": env("CALLMEBOT_APIKEY")})
@@ -86,11 +95,14 @@ def inquiry():
         return jsonify(ok=False), 429
     db("INSERT INTO inquiries(id,name,contact,message,created) VALUES(?,?,?,?,?)", (str(uuid.uuid4()), name, contact, message, time.time()))
     text = f"Portfolio inquiry\nName: {name}\nContact: {contact}\nMessage: {message}"
-    for send in (send_email, send_whatsapp):
-        try:
-            send(text)
-        except Exception as e:
-            app.logger.error("%s failed: %s", send.__name__, type(e).__name__)
+    try:
+        send_email(contact, "Portfolio inquiry", text)
+    except Exception:
+        pass
+    try:
+        send_whatsapp(text)
+    except Exception as e:
+        app.logger.error("send_whatsapp failed: %s", type(e).__name__)
     return jsonify(ok=True)
 
 @app.get("/api/messages")
@@ -132,17 +144,8 @@ def reply():
     now = time.time()
     if email_contact(contact):
         try:
-            msg = EmailMessage()
-            msg["Subject"] = "Reply to your portfolio inquiry"
-            msg["From"] = env("GMAIL_USER")
-            msg["To"] = contact
-            msg.set_content(text)
-            with smtplib.SMTP("smtp.gmail.com", 587, timeout=8) as s:
-                s.starttls()
-                s.login(env("GMAIL_USER"), env("GMAIL_APP_PASSWORD"))
-                s.send_message(msg)
-        except Exception as e:
-            app.logger.error("reply email failed: %s", type(e).__name__)
+            send_email(contact, "Reply to your portfolio inquiry", text)
+        except Exception:
             return jsonify(ok=False, error="Email could not be sent. Check SMTP settings and try again."), 502
         db("UPDATE inquiries SET reply=?, replied=? WHERE id=?", (text, now, inquiry_id))
         return jsonify(ok=True, status="Sent", replied=time.strftime("%Y-%m-%d %H:%M", time.gmtime(now)))
