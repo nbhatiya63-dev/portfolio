@@ -94,8 +94,20 @@ body.viewer-open{overflow:hidden}
 </section>
 <section id="education">
 <h2>Education</h2>
+<div hidden aria-hidden="true">
 <h3>Bachelor of Computer Applications</h3><p>Bhupal Nobles’ University, Udaipur. 3rd year, 5th semester.</p>
-<h3 style="margin-top:24px">RS-CFA (Financial Accounting)</h3><p>RKCL and Tally, October 2024, Grade A.</p>
+<h3>RS-CFA (Financial Accounting)</h3><p>RKCL and Tally, October 2024, Grade A.</p>
+</div>
+<div id="education-static">
+<h3>BCA</h3><p>Bhupal Nobles' University, Udaipur, 2024 - Present, 6th semester.</p>
+<h3 style="margin-top:20px">Relevant subjects</h3>
+<ul class="chips"><li>Data Structures</li><li>DBMS</li><li>OOP using Java</li><li>Operating Systems</li><li>Python Programming</li><li>Web Technologies</li><li>Software Engineering</li></ul>
+<h3 style="margin-top:24px">XII</h3><p>Commerce (RBSE), Govt. Sr. Sec. School, Kherwara, 2024.</p>
+<h3 style="margin-top:24px">X (RBSE)</h3><p>Vikas Public Sec. School, Kherwara, 2022.</p>
+<h3 style="margin-top:24px">Certifications</h3>
+<h3>30 Days Power BI Micro Course</h3><p>SkillCourse, September 2026.</p>
+<h3 style="margin-top:20px">RS-CFA (Financial Accounting)</h3><p>RKCL and Tally, October 2024, Grade A.</p>
+</div>
 </section>
 <section id="contact">
 <h2>Contact</h2>
@@ -217,7 +229,7 @@ fetch('/api/inquiry',{method:'POST',headers:{'Content-Type':'application/json'},
 <script>
 (function(){
 function $(i){return document.getElementById(i)}
-var els=[].slice.call(document.querySelectorAll('main h1,main h2,main h3,main p:not([role]),main .chips li')).filter(function(e){return !e.closest('#inquiry')&&!e.closest('#king-properties')&&!e.querySelector('a')}).sort(function(a,b){return a.classList.contains('x')-b.classList.contains('x')}),pw='';
+var els=[].slice.call(document.querySelectorAll('main h1,main h2,main h3,main p:not([role]),main .chips li')).filter(function(e){return !e.closest('#inquiry')&&!e.closest('#king-properties')&&!e.closest('#education-static')&&!e.querySelector('a')}).sort(function(a,b){return a.classList.contains('x')-b.classList.contains('x')}),pw='';
 fetch('/api/content').then(function(r){return r.json()}).then(function(d){els.forEach(function(e,i){if(typeof d[i]==='string')e.innerText=d[i]})});
 function get(u){return fetch(u,{headers:{'X-Password':pw}}).then(function(r){return r.json().catch(function(){return {}}).then(function(d){if(!r.ok){var e=new Error(d.error||'server_error');e.status=r.status;throw e}return d})})}
 function show(rows){
