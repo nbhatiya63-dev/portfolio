@@ -79,8 +79,9 @@ body.viewer-open{overflow:hidden}
 </section>
 <section id="projects">
 <h2>Projects</h2>
-<div class="proj"><h3>SloveCare – Jan Seva Platform</h3><p>SloveCare is the main project of my Full Stack Developer internship at Slovenia Tech Solutions Pvt. Ltd. It is a Jan Seva platform, and working on it gives me hands-on experience of building a web application as part of a company team.</p><ul class="chips" style="margin-top:14px"><li>Main internship project</li><li>Full stack</li><li>Web platform</li></ul></div>
+<div class="proj"><h3>SloveCare – Jan Seva Platform</h3><p>SloveCare is the main project of my Full Stack Developer internship at Slovenia Tech Solutions Pvt. Ltd. It is a Jan Seva platform, and working on it gives me hands-on experience of building a web application as part of a company team.</p><a class="btn" href="https://www.slovecare.in" target="_blank" rel="noopener">Visit website</a><ul class="chips" style="margin-top:14px"><li>Main internship project</li><li>Full stack</li><li>Web platform</li></ul></div>
 <div class="proj"><h3>NB Drive Management System</h3><p>NB Drive is a management system that I built during my internship. It gave me practice in taking an application from an idea to working software, and in thinking about how users organise and manage their data.</p><ul class="chips" style="margin-top:14px"><li>Built during internship</li><li>Management system</li></ul></div>
+<div class="proj" id="king-properties"><h3>King of Properties</h3><p>A real estate web application. I worked on frontend development with a component-based architecture and responsive styling, handled property image assets and Cloudinary media scripts, and used Framer Motion for animations.</p><a class="btn" href="https://www.kingofproperties.in" target="_blank" rel="noopener">Visit website</a><ul class="chips" style="margin-top:14px"><li>Next.js</li><li>React.js</li><li>TypeScript</li><li>Tailwind CSS</li></ul></div>
 </section>
 <section id="education">
 <h2>Education</h2>
@@ -145,7 +146,7 @@ var faq=[[/resume|cv|download/i,'Use the View resume button at the top of the pa
 [/contact|phone|number|mobile|e-?mail|hire|whatsapp/i,'Phone and WhatsApp: +91 7877505015. Email: nbhatiya63@gmail.com. You can also use the Inquiry section.'],
 [/who is|who are|about (nitish|him|you)|yourself|^info/i,'Nitish Bhatiya is a third-year BCA student from Udaipur and a Full Stack Developer Intern, looking for Python and software developer roles.'],
 [/skill|python|tech|tally/i,'Nitish’s skills include Python, C, Java, NLP, Operating Systems, Neural Networks, SQL, MongoDB, Cloudinary, React, Node.js, Next.js, FastAPI, REST API and full stack development.'],
-[/project|slove|drive/i,'His projects are SloveCare, a Jan Seva platform, and the NB Drive Management System.'],
+[/project|slove|drive|king|propert/i,'His projects include SloveCare, a Jan Seva platform; the NB Drive Management System; and King of Properties, a real estate web application built with a component-based frontend and responsive styling.'],
 [/educat|study|college|bca|course/i,'He is a third-year BCA student at Bhupal Nobles’ University, Udaipur, and has completed RS-CFA with Grade A.'],
 [/intern|work|experience|company/i,'He has been a Full Stack Developer Intern at Slovenia Tech Solutions Pvt. Ltd. since October 2026.'],
 [/contact|hire|email|phone|inquir/i,'Use the Inquiry section to prepare a message for Nitish.'],
@@ -190,7 +191,7 @@ fetch('/api/inquiry',{method:'POST',headers:{'Content-Type':'application/json'},
 <script>
 (function(){
 function $(i){return document.getElementById(i)}
-var els=[].slice.call(document.querySelectorAll('main h1,main h2,main h3,main p:not([role]),main .chips li')).filter(function(e){return !e.closest('#inquiry')&&!e.querySelector('a')}).sort(function(a,b){return a.classList.contains('x')-b.classList.contains('x')}),pw='';
+var els=[].slice.call(document.querySelectorAll('main h1,main h2,main h3,main p:not([role]),main .chips li')).filter(function(e){return !e.closest('#inquiry')&&!e.closest('#king-properties')&&!e.querySelector('a')}).sort(function(a,b){return a.classList.contains('x')-b.classList.contains('x')}),pw='';
 fetch('/api/content').then(function(r){return r.json()}).then(function(d){els.forEach(function(e,i){if(typeof d[i]==='string')e.innerText=d[i]})});
 function get(u){return fetch(u,{headers:{'X-Password':pw}}).then(function(r){return r.json().catch(function(){return {}}).then(function(d){if(!r.ok){var e=new Error(d.error||'server_error');e.status=r.status;throw e}return d})})}
 function show(rows){
