@@ -47,16 +47,25 @@ button{font:inherit;cursor:pointer}
 #log div{background:var(--bg);padding:8px 12px;border-radius:10px}#log div.me{align-self:flex-end;background:var(--hi);color:var(--bg)}
 #row{display:flex;gap:6px;margin-top:10px}#ask{border:0;border-radius:8px;background:var(--hi);color:var(--bg);padding:0 14px}
 [hidden]{display:none!important}
+#resume-viewer{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+#resume-viewer[hidden]{display:none!important}
+.resume-toolbar{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+.resume-toolbar strong{margin-right:auto}
+.resume-toolbar .btn{margin:0;padding:7px 16px}
+#resume-pages{width:100%;margin:0 auto;padding:12px;overflow:auto;overscroll-behavior:contain}
+#resume-pages canvas{display:block;width:100%;height:auto;margin:0 auto 12px;background:white}
+#resume-error{padding:18px;max-width:700px;margin:0 auto}
+body.viewer-open{overflow:hidden}
 </style>
 </head>
 <body>
-<nav><a href="#home">Home</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#education">Education</a><a href="#contact">Contact</a><a href="#inquiry">Inquiry</a><a href="#home" class="getcv" style="color:var(--hi);font-weight:600">Download resume</a></nav>
+<nav><a href="#home">Home</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#education">Education</a><a href="#contact">Contact</a><a href="#inquiry">Inquiry</a><a href="#home" class="getcv" style="color:var(--hi);font-weight:600">View resume</a></nav>
 <main>
 <section id="home">
 <h1>Nitish<br>Bhatiya</h1>
 <div class="role">Full Stack Developer Intern and Python learner</div>
 <p>BCA student from Udaipur, building practical web applications.</p>
-<a class="btn fill" href="#projects">See my projects</a><a class="btn" href="#contact">Contact me</a><a class="btn" id="cv" download="Nitish_Bhatiya_Resume.pdf" href="/resume">Download resume</a><p id="cvstat" role="status"></p>
+<a class="btn fill" href="#projects">See my projects</a><a class="btn" href="#contact">Contact me</a><button class="btn" id="cv" type="button">View resume</button><p id="cvstat" role="status"></p>
 </section>
 <section id="about">
 <h2>About me</h2>
@@ -81,7 +90,7 @@ button{font:inherit;cursor:pointer}
 <section id="contact">
 <h2>Contact</h2>
 <p>Udaipur, Rajasthan<br>Phone: <a href="tel:+917877505015">+91 7877505015</a><br>Email: <a href="mailto:nbhatiya63@gmail.com">nbhatiya63@gmail.com</a></p>
-<a href="#home" class="btn fill getcv">Download resume</a>
+<button type="button" class="btn fill getcv">View resume</button>
 </section>
 <section id="inquiry">
 <h2>Contact me: send an inquiry</h2>
@@ -99,6 +108,11 @@ button{font:inherit;cursor:pointer}
 <div id="row"><input id="q" aria-label="Your question" placeholder="Type a question"><button id="ask" type="button">Send</button></div>
 </div>
 <canvas id="bg" aria-hidden="true"></canvas>
+<section id="resume-viewer" role="dialog" aria-modal="true" aria-label="Resume viewer" hidden>
+<div class="resume-toolbar"><strong>Resume</strong><a class="btn" id="resume-open" href="/resume.pdf" target="_blank" rel="noopener">Open PDF</a><a class="btn fill" href="/resume.pdf" download="Nitish_Bhatiya_Resume.pdf">Download</a><button class="btn" id="resume-close" type="button">Close</button></div>
+<div id="resume-pages" aria-live="polite"></div>
+<p id="resume-error" role="status" hidden>Resume preview could not be rendered. <a href="/resume.pdf" target="_blank" rel="noopener">Open PDF</a></p>
+</section>
 <script>
 (function(){
 var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -127,7 +141,7 @@ requestAnimationFrame(draw)})();
 <script>
 (function(){
 function $(i){return document.getElementById(i)}
-var faq=[[/resume|cv|download/i,'Use the Download resume button at the top of the page.'],
+var faq=[[/resume|cv|download/i,'Use the View resume button at the top of the page.'],
 [/contact|phone|number|mobile|e-?mail|hire|whatsapp/i,'Phone and WhatsApp: +91 7877505015. Email: nbhatiya63@gmail.com. You can also use the Inquiry section.'],
 [/who is|who are|about (nitish|him|you)|yourself|^info/i,'Nitish Bhatiya is a third-year BCA student from Udaipur and a Full Stack Developer Intern, looking for Python and software developer roles.'],
 [/skill|python|tech|tally/i,'Nitish’s skills include Python, C, Java, NLP, Operating Systems, Neural Networks, SQL, MongoDB, Cloudinary, React, Node.js, Next.js, FastAPI, REST API and full stack development.'],
@@ -145,7 +159,14 @@ $('chatbtn').onclick=function(){var c=$('chat');c.hidden=!c.hidden;this.setAttri
 </script>
 
 <script>
-document.querySelectorAll('.getcv').forEach(function(b){b.onclick=function(e){e.preventDefault();var c=document.getElementById('cv');c.click();c.scrollIntoView({block:'center'})}});
+(function(){
+var viewer=document.getElementById('resume-viewer'),pages=document.getElementById('resume-pages'),error=document.getElementById('resume-error'),close=document.getElementById('resume-close'),loading=null,opened=false,renderId=0;
+function loadPdfJs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);if(loading)return loading;loading=new Promise(function(resolve,reject){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=function(){if(!window.pdfjsLib){reject(new Error('PDF.js unavailable'));return}window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';resolve(window.pdfjsLib)};s.onerror=reject;document.head.appendChild(s)});return loading}
+function render(){var id=++renderId;pages.textContent='';error.hidden=true;loadPdfJs().then(function(pdfjs){return pdfjs.getDocument('/resume.pdf').promise}).then(function(pdf){var chain=Promise.resolve();for(var i=1;i<=pdf.numPages;i++)(function(n){chain=chain.then(function(){if(id!==renderId)return;return pdf.getPage(n).then(function(page){if(id!==renderId)return;var base=page.getViewport({scale:1}),scale=Math.max(.1,(pages.clientWidth-24)/base.width),ratio=window.devicePixelRatio||1,viewport=page.getViewport({scale:scale}),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');canvas.width=Math.floor(viewport.width*ratio);canvas.height=Math.floor(viewport.height*ratio);canvas.style.width=viewport.width+'px';canvas.style.height=viewport.height+'px';pages.appendChild(canvas);return page.render({canvasContext:ctx,viewport:viewport,transform:ratio===1?null:[ratio,0,0,ratio,0,0]}).promise})})})(i);return chain}).catch(function(){if(id===renderId)error.hidden=false})}
+function open(){if(opened)return;opened=true;viewer.hidden=false;document.body.classList.add('viewer-open');close.focus();render()}
+function shut(){if(!opened)return;opened=false;renderId++;viewer.hidden=true;document.body.classList.remove('viewer-open');document.getElementById('cv').focus()}
+document.querySelectorAll('.getcv,#cv').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();open()})});close.addEventListener('click',shut);document.addEventListener('keydown',function(e){if(e.key==='Escape'&&opened)shut()});window.addEventListener('resize',function(){if(opened)render()});
+})();
 </script>
 <script>
 (function(){
