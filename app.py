@@ -1,4 +1,4 @@
-import hmac, json, os, smtplib, sqlite3, time, urllib.parse, urllib.request
+import hmac, json, os, re, smtplib, sqlite3, time, urllib.parse, urllib.request, uuid
 from email.message import EmailMessage
 from flask import Flask, jsonify, redirect, request
 
@@ -23,7 +23,18 @@ def run(sql, args=()):
 def db(sql, args=()):
     global ready
     if not ready:
-        run("CREATE TABLE IF NOT EXISTS inquiries(name TEXT, contact TEXT, message TEXT, created DOUBLE PRECISION)")
+        if URL:
+            run("CREATE TABLE IF NOT EXISTS inquiries(id TEXT PRIMARY KEY, name TEXT, contact TEXT, message TEXT, created DOUBLE PRECISION, reply TEXT, replied DOUBLE PRECISION)")
+            cols = {r[0] for r in run("SELECT column_name FROM information_schema.columns WHERE table_name='inquiries'")}
+        else:
+            run("CREATE TABLE IF NOT EXISTS inquiries(id TEXT PRIMARY KEY, name TEXT, contact TEXT, message TEXT, created DOUBLE PRECISION, reply TEXT, replied DOUBLE PRECISION)")
+            cols = {r[1] for r in run("PRAGMA table_info(inquiries)")}
+        for col, kind in (("id", "TEXT"), ("reply", "TEXT"), ("replied", "DOUBLE PRECISION")):
+            if col not in cols:
+                run("ALTER TABLE inquiries ADD COLUMN " + col + " " + kind)
+        for row in run("SELECT rowid, id FROM inquiries WHERE id IS NULL") if not URL else run("SELECT ctid::text, id FROM inquiries WHERE id IS NULL"):
+            run("UPDATE inquiries SET id=? WHERE " + ("ctid::text=?" if URL else "rowid=?"), (str(uuid.uuid4()), row[0]))
+        run("CREATE UNIQUE INDEX IF NOT EXISTS inquiries_id_idx ON inquiries(id)")
         run("CREATE TABLE IF NOT EXISTS content(k TEXT PRIMARY KEY, v TEXT)")
         run("CREATE TABLE IF NOT EXISTS fails(t DOUBLE PRECISION)")
         ready = True
@@ -73,7 +84,7 @@ def inquiry():
         return jsonify(ok=False), 400
     if db("SELECT COUNT(*) FROM inquiries WHERE created > ?", (time.time() - 3600,))[0][0] >= 20:
         return jsonify(ok=False), 429
-    db("INSERT INTO inquiries VALUES(?,?,?,?)", (name, contact, message, time.time()))
+    db("INSERT INTO inquiries(id,name,contact,message,created) VALUES(?,?,?,?,?)", (str(uuid.uuid4()), name, contact, message, time.time()))
     text = f"Portfolio inquiry\nName: {name}\nContact: {contact}\nMessage: {message}"
     for send in (send_email, send_whatsapp):
         try:
@@ -87,8 +98,59 @@ def messages():
     error = owner_error()
     if error:
         return jsonify(ok=False, error=error[0]), error[1]
-    rows = db("SELECT created,name,contact,message FROM inquiries ORDER BY created DESC LIMIT 100")
-    return jsonify([[time.strftime("%Y-%m-%d %H:%M", time.gmtime(r[0])), *r[1:]] for r in rows])
+    rows = db("SELECT id,created,name,contact,message,reply,replied FROM inquiries ORDER BY created DESC LIMIT 100")
+    return jsonify([{"id": r[0], "created": time.strftime("%Y-%m-%d %H:%M", time.gmtime(r[1])), "name": r[2], "contact": r[3], "message": r[4], "reply": r[5], "replied": time.strftime("%Y-%m-%d %H:%M", time.gmtime(r[6])) if r[6] else None} for r in rows])
+
+def email_contact(value):
+    return bool(re.fullmatch(r"[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+", value))
+
+def phone_contact(value):
+    digits = re.sub(r"\D", "", value)
+    if len(digits) == 10:
+        digits = "91" + digits
+    if len(digits) == 12 and digits.startswith("91"):
+        return "+" + digits
+    if value.strip().startswith("+") and 7 <= len(digits) <= 15:
+        return "+" + digits
+    return None
+
+@app.post("/api/reply")
+def reply():
+    error = owner_error()
+    if error:
+        return jsonify(ok=False, error=error[0]), error[1]
+    d = request.get_json(silent=True)
+    if not isinstance(d, dict) or set(d) != {"id", "reply"} or not isinstance(d["id"], str) or not isinstance(d["reply"], str):
+        return jsonify(ok=False, error="Provide only an inquiry id and reply text."), 400
+    inquiry_id, text = d["id"].strip(), d["reply"].strip()
+    if not inquiry_id or not text or len(text) > 1000:
+        return jsonify(ok=False, error="Reply must contain 1 to 1000 characters."), 400
+    rows = db("SELECT contact FROM inquiries WHERE id=?", (inquiry_id,))
+    if not rows:
+        return jsonify(ok=False, error="Inquiry not found."), 404
+    contact = rows[0][0]
+    now = time.time()
+    if email_contact(contact):
+        try:
+            msg = EmailMessage()
+            msg["Subject"] = "Reply to your portfolio inquiry"
+            msg["From"] = env("GMAIL_USER")
+            msg["To"] = contact
+            msg.set_content(text)
+            with smtplib.SMTP("smtp.gmail.com", 587, timeout=8) as s:
+                s.starttls()
+                s.login(env("GMAIL_USER"), env("GMAIL_APP_PASSWORD"))
+                s.send_message(msg)
+        except Exception as e:
+            app.logger.error("reply email failed: %s", type(e).__name__)
+            return jsonify(ok=False, error="Email could not be sent. Check SMTP settings and try again."), 502
+        db("UPDATE inquiries SET reply=?, replied=? WHERE id=?", (text, now, inquiry_id))
+        return jsonify(ok=True, status="Sent", replied=time.strftime("%Y-%m-%d %H:%M", time.gmtime(now)))
+    number = phone_contact(contact)
+    if number:
+        db("UPDATE inquiries SET reply=?, replied=? WHERE id=?", (text, now, inquiry_id))
+        return jsonify(ok=True, status="Opened", phone=number, text=text, replied=time.strftime("%Y-%m-%d %H:%M", time.gmtime(now)))
+    return jsonify(ok=False, error="No valid email or phone."), 400
 
 @app.get("/api/content")
 def get_content():
